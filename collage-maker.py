@@ -8,7 +8,8 @@ import pillow_avif
 def create_collage(input_folder, output_file="collage_output.jpg", width=1600, num_columns=4, padding=10, resize=False, shuffle=False, equalize_columns=False):
     # Collect all images
     supported_ext = (".png", ".jpg", ".jpeg", ".webp", ".avif")
-    image_files = [f for f in os.listdir(input_folder) if f.lower().endswith(supported_ext)]
+    image_files = sorted([f for f in os.listdir(input_folder) 
+                         if f.lower().endswith(supported_ext) and f != os.path.basename(output_file)])
 
     if not image_files:
         print("No images found in the folder.")
@@ -20,6 +21,10 @@ def create_collage(input_folder, output_file="collage_output.jpg", width=1600, n
 
     # Load images
     images = [Image.open(os.path.join(input_folder, f)).convert("RGB") for f in image_files]
+    
+    # Handle 'all' columns option
+    if isinstance(num_columns, str) and num_columns.lower() == "all":
+        num_columns = len(images)
 
     if resize:
         # Calculate column width
@@ -92,14 +97,27 @@ if __name__ == "__main__":
                         help="Resize all images to the smallest width")
     parser.add_argument("-s", "--shuffle", action="store_true",
                         help="Shuffle images instead of file order")
+    parser.add_argument("-c", "--columns", default="4",
+                        help="Number of columns (default: 4, use 'all' for one column per image)")
     
 
     args = parser.parse_args()
 
+    # Parse columns argument
+    if args.columns.lower() == "all":
+        num_columns = "all"
+    else:
+        try:
+            num_columns = int(args.columns)
+        except ValueError:
+            print(f"Invalid columns value: {args.columns}. Use a number or 'all'.")
+            exit(1)
+
     create_collage(
         args.folder,
         "collage.jpg",
+        num_columns=num_columns,
         resize=args.resize,
         equalize_columns=args.equalize_columns,
-        shuffle=args.shuffle,Z
+        shuffle=args.shuffle,
     )

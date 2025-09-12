@@ -23,6 +23,7 @@ python3 collage-maker.py
 * `--resize` → scale images to fit a fixed-width grid (Pinterest style).
 * `--equalize-columns` → resize all images to the width of the smallest one.
 * `--shuffle` → randomize image order (default is file order).
+* `--columns` → specify number of columns (default: 4, use 'all' for one column per image).
 
 ### Examples
 
